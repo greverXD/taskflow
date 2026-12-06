@@ -16,6 +16,6 @@ export interface Column{
   title: string
 }
 export interface Board{
-  id: number
+  id: string
   title: string
 }

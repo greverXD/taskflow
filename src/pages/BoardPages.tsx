@@ -21,7 +21,7 @@ import { useTasksFilters } from "../hooks/useTasksFilters";
 import { useKeyPress } from "../hooks/useKeyPress";
 
 import { useParams,Link, Outlet } from "react-router";
-import { useBoardStore } from "../stores/useBoardStore";
+import { useBoards } from "../hooks/useBoards";
 import { useTaskStore } from "../stores/useTaskStore";
 import { PRIORITY } from "../types"
 
@@ -45,10 +45,10 @@ function BoardPages() {
   const moveStatus = useTaskStore((state)=> state.moveStatus)
   const setAllStatus = useTaskStore((state)=> state.setAllStatus)
   const clearCompleted = useTaskStore((state)=> state.clearCompleted)
-  const boards = useBoardStore((state)=>state.boards)
+  const {data: boards = [],isPending} = useBoards()
   const {boardId} = useParams()
   const currentBoardId = Number(boardId) 
-  const board = boards.find((b)=> b.id === currentBoardId)
+  const board = boards.find((b)=> b.id === boardId)
   const boardTask=tasks.filter((task)=> task.boardId === currentBoardId)
 
 
@@ -111,7 +111,7 @@ function BoardPages() {
   useKeyPress("Escape", cancelModal);
 
   const visibleColumns = hideDone ? COLUMNS.filter((column)=> column.id !== "done"): COLUMNS
-
+if(isPending) return <p>Загрузка...</p>
 if(!board){
   return(
     <p>Доска не найдена. <Link to="/">Вернуться к доскам</Link> </p>

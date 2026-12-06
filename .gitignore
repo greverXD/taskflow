@@ -29,3 +29,7 @@ MY_MISTAKES.md
 react-ts.md
 question.txt
 *.docx
+
+# Рабочая база json-server: меняется при каждом запросе.
+# В git лежит чистая копия db.example.json
+db.json

@@ -1,0 +1,32 @@
+{
+  "boards": [
+    {
+      "id": "1",
+      "title": "Первая доска"
+    },
+    {
+      "title": "Доска с сервера",
+      "id": "u4RGpxhzLFg"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "1",
+      "title": "Title 1",
+      "description": "...",
+      "dueDate": "2026-12-15",
+      "priority": "High",
+      "status": "todo",
+      "boardId": "1"
+    },
+    {
+      "id": "2",
+      "title": "Title 2",
+      "description": "...",
+      "dueDate": "2026-12-17",
+      "status": "todo",
+      "boardId": "1"
+    }
+  ],
+  "$schema": "./node_modules/json-server/schema.json"
+}

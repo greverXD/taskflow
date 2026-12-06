@@ -8,7 +8,7 @@ interface BoardState{
     addBoard: (title:string)=> void
 }
 const initialBoards: Board[] = [{
-    id: 1,
+    id: "1",
     title:"Первая доска"
 }]
 export const useBoardStore = create<BoardState>()(
