@@ -3,13 +3,13 @@ export const PRIORITY = ["Low", "Medium", "High"] as const
 export type TaskPriority = (typeof PRIORITY)[number]
 export type SortBy = "none" | "dueDate" | "priority"
 export interface Task {
-  id: number
+  id: string
   title: string
   description: string
   dueDate: string
   priority?: TaskPriority
   status: TaskStatus
-  boardId: number
+  boardId: string
 }
 export interface Column{
   id: TaskStatus
@@ -19,3 +19,4 @@ export interface Board{
   id: string
   title: string
 }
+export const STATUS_ORDER: TaskStatus[] = ["todo", "in-progress", "review", "done"]

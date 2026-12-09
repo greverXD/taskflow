@@ -1,6 +1,7 @@
 import type { Board } from "../types";
+import { API_URL } from "./config";
 
-const API_URL = "http://localhost:3000"
+
 
 export async function fetchBoards(): Promise<Board[]> {
     const res = await fetch(`${API_URL}/boards`)

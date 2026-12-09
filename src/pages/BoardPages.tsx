@@ -24,6 +24,7 @@ import { useParams,Link, Outlet } from "react-router";
 import { useBoards } from "../hooks/useBoards";
 import { useTaskStore } from "../stores/useTaskStore";
 import { PRIORITY } from "../types"
+import { useTasks } from "../hooks/useTasks";
 
 const appVariant: Variants = {
   hidden: {},
@@ -45,8 +46,9 @@ function BoardPages() {
   const moveStatus = useTaskStore((state)=> state.moveStatus)
   const setAllStatus = useTaskStore((state)=> state.setAllStatus)
   const clearCompleted = useTaskStore((state)=> state.clearCompleted)
-  const {data: boards = [],isPending} = useBoards()
+  const {data: boards = [],isPending,isError,error} = useBoards()
   const {boardId} = useParams()
+  useTasks(boardId ?? "")
   const currentBoardId = Number(boardId) 
   const board = boards.find((b)=> b.id === boardId)
   const boardTask=tasks.filter((task)=> task.boardId === currentBoardId)
@@ -112,6 +114,7 @@ function BoardPages() {
 
   const visibleColumns = hideDone ? COLUMNS.filter((column)=> column.id !== "done"): COLUMNS
 if(isPending) return <p>Загрузка...</p>
+if(isError) return <p>Не удалось загрузить доски: {error.message}</p>
 if(!board){
   return(
     <p>Доска не найдена. <Link to="/">Вернуться к доскам</Link> </p>
