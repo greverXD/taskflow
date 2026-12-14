@@ -2,7 +2,7 @@ import type { Task } from "./types"
 import { motion, type Variants } from "motion/react"
 interface modalTask{
     task: Task
-    onDelete: (id:number) => void
+    onDelete: (id:string) => void
     onCancel: () => void
 }
 const modalVarants: Variants = {

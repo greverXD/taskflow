@@ -1,77 +1,40 @@
-# React + TypeScript + Vite
+# TaskFlow
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+TaskFlow is a kanban board for managing tasks, built with React and TypeScript. Users create boards, add tasks with a deadline and priority, and move them between columns by drag and drop. Data comes from a REST API (json-server) and is loaded with TanStack Query.
 
-Currently, two official plugins are available:
+## Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- **Boards:** create several boards, each with its own tasks; duplicate board names are not allowed.
+- **Kanban columns:** To do, In progress, Review and Done; move tasks by drag and drop or with buttons.
+- **Task form with validation:** React Hook Form + Zod; title up to 50 characters, description up to 200, a deadline that is not in the past, priority Low / Medium / High.
+- **Search, filter and sort:** search by title with debounce, filter by priority, sort by deadline or priority.
+- **Task details:** a nested route `/boards/:boardId/tasks/:taskId`; Esc closes it.
+- **Bulk actions:** mark all tasks as done, move them all back to To do, clear completed tasks.
+- **Progress counter:** "Done X of Y" for the current board.
+- **Delete confirmation:** a modal window before deleting a task.
+- **Dark theme:** stored with Zustand and saved between visits.
+- **Animations:** cards and columns are animated with Motion.
+- **Responsive layout:** works on phones, tablets and desktop.
 
-## React Compiler
+## Tech stack
 
-The React Compiler is enabled on this template. See [this documentation](https://react.dev/learn/react-compiler) for more information.
+React 19 · TypeScript · React Router · TanStack Query · Zustand · React Hook Form · Zod · dnd-kit · Motion · Vite · json-server
 
-Note: This will impact Vite dev & build performances.
+## In progress
 
-## Expanding the ESLint configuration
+- Finishing the move of tasks from localStorage to the API.
+- Validating server responses with Zod.
+- Optimistic updates for drag and drop.
+- Deploy.
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+## Getting started
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+Copy `db.example.json` to `db.json`, then start the API and the app in two terminals:
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```sh
+npm install
+npm run server
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
-
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
-```
+The API runs on http://localhost:3000.

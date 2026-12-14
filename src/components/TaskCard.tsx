@@ -6,8 +6,8 @@ import { motion, type Variants } from 'motion/react';
 import { Link } from 'react-router';
 interface TaskCardProps {
     tasks: Task,
-    onDelete: (id: number) => void
-    handleMoveStatus:(id:number,direction: 1 | -1) => void
+    onDelete: (id: string) => void
+    handleMoveStatus:(id:string,direction: 1 | -1) => void
 }
 const cardVariant : Variants ={
     hidden:{opacity:0, scale:0.9},
@@ -36,7 +36,7 @@ function TaskCard({ tasks, onDelete , handleMoveStatus }: TaskCardProps) {
         animate={isDragging ? 'dragging' : 'visible'}
         transition={{duration:0.3}}
         exit="exit"
-        layoutId= {String(tasks.id)}
+        layoutId= {tasks.id}
         layout
         >
             <h3 className={STATUS_CLASS[tasks.status]}><Link to={`/boards/${tasks.boardId}/tasks/${tasks.id}`}>{tasks.title}</Link></h3>

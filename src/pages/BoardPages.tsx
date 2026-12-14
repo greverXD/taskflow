@@ -22,9 +22,10 @@ import { useKeyPress } from "../hooks/useKeyPress";
 
 import { useParams,Link, Outlet } from "react-router";
 import { useBoards } from "../hooks/useBoards";
-import { useTaskStore } from "../stores/useTaskStore";
-import { PRIORITY } from "../types"
+
+import { PRIORITY, STATUS_ORDER } from "../types"
 import { useTasks } from "../hooks/useTasks";
+import { useTaskMutation } from "../hooks/useTaskMutation";
 
 const appVariant: Variants = {
   hidden: {},
@@ -39,19 +40,15 @@ const COLUMNS: Column[] = [
 
 
 function BoardPages() {
-  const tasks = useTaskStore((state)=> state.tasks)
-  const addTask = useTaskStore((state)=> state.addTask)
-  const deleteTask = useTaskStore((state)=>state.deleteTask)
-  const changeStatus = useTaskStore((state)=> state.changeStatus)
-  const moveStatus = useTaskStore((state)=> state.moveStatus)
-  const setAllStatus = useTaskStore((state)=> state.setAllStatus)
-  const clearCompleted = useTaskStore((state)=> state.clearCompleted)
-  const {data: boards = [],isPending,isError,error} = useBoards()
+
   const {boardId} = useParams()
-  useTasks(boardId ?? "")
-  const currentBoardId = Number(boardId) 
+  const {data: boards = [],isPending, isError,error} = useBoards()
+  const {data: tasks = []} = useTasks(boardId ?? "")
+  const {addTask,deleteTask, updateTask} = useTaskMutation()
+  
+  
   const board = boards.find((b)=> b.id === boardId)
-  const boardTask=tasks.filter((task)=> task.boardId === currentBoardId)
+  
 
 
   const [taskToDelete, setTaskToDelete] = useState<Task | undefined>(undefined);
@@ -64,12 +61,12 @@ function BoardPages() {
     search,
     setSearch,
     sortTask,
-  } = useTasksFilters(boardTask);
+  } = useTasksFilters(tasks);
   const [hideDone, setHideDone] = useLocalStorage("hideDone", false);
-  function openModalDelete(id: number) {
+  function openModalDelete(id: string) {
     setTaskToDelete(tasks.find((task) => task.id === id));
   }
-  function confirmModal(id: number) {
+  function confirmModal(id: string) {
     deleteTask(id);
     setTaskToDelete(undefined);
   }
@@ -81,10 +78,10 @@ function BoardPages() {
     const { active, over } = event;
     if (!over) return;
 
-    const taskId = active.id as number;
+    const taskId = active.id as string;
     const newStatus = over.id as TaskStatus;
 
-    changeStatus(taskId,newStatus)
+    updateTask(taskId,{status: newStatus})
   }
   const sensor = useSensors(
     useSensor(PointerSensor, {
@@ -93,18 +90,25 @@ function BoardPages() {
       },
     }),
   );
-
-
-
+function moveStatus(id:string, direction: 1| -1){
+  const task = tasks.find((t)=> t.id === id)
+  if(!task) return
+  const index = STATUS_ORDER.indexOf(task.status)
+  const newStatus = STATUS_ORDER[index + direction]
+  if(!newStatus) return 
+  updateTask(id,{status:newStatus})
+}
 
 
   function handleCreateTask(values: TaskFormValues) {
-    addTask(values,currentBoardId)
+    if(boardId){
+    addTask(values,boardId)
+  }
   }
 
 
-  const doneCount = boardTask.filter((task) => task.status === "done").length;
-  const unDoneCount = boardTask.filter((task) => task.status !== "done").length;
+  const doneCount = tasks.filter((task) => task.status === "done").length;
+  const unDoneCount = tasks.filter((task) => task.status !== "done").length;
 
   useEffect(() => {
     document.title = `Невыполнено ${unDoneCount}`;
@@ -158,7 +162,7 @@ if(!board){
           initial="hidden"
         >
           <div>
-            Выполнено {doneCount} из {boardTask.length}
+            Выполнено {doneCount} из {tasks.length}
           </div>
           {visibleColumns.map((column) => (
             <Columnpcomponent key={column.id} column={column}>
