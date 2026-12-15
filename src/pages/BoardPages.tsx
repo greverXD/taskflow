@@ -44,7 +44,7 @@ function BoardPages() {
   const {boardId} = useParams()
   const {data: boards = [],isPending, isError,error} = useBoards()
   const {data: tasks = []} = useTasks(boardId ?? "")
-  const {addTask,deleteTask, updateTask} = useTaskMutation()
+  const {addTask,deleteTask, updateTask,setAllStatus,clearCompleted} = useTaskMutation()
   
   
   const board = boards.find((b)=> b.id === boardId)
@@ -182,13 +182,13 @@ if(!board){
           ))}
         </motion.div>
       </DndContext>
-      <button onClick={() => setAllStatus(currentBoardId,"done")}>
+      <button onClick={() => setAllStatus(tasks,"done")}>
         Отметить все как выполненные
       </button>
-      <button onClick={() => setAllStatus(currentBoardId,"todo")}>
+      <button onClick={() => setAllStatus(tasks,"todo")}>
         Снять все отметки
       </button>
-      <button onClick={()=> clearCompleted(currentBoardId)}>Очистить выполненные</button>
+      <button onClick={()=> clearCompleted(tasks)}>Очистить выполненные</button>
       
 
       <AnimatePresence>
