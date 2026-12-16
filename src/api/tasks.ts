@@ -1,6 +1,8 @@
-import type { TaskFormValues } from "../schemas/taskSchema";
+
 import type { Task } from "../types";
 import { API_URL } from "./config";
+import * as z from "zod"
+import { serverTaskSchema, type TaskFormValues } from "../schemas/taskSchema"
 
 
 export async function fetchTasks(boardId:string): Promise<Task[]>{
@@ -9,8 +11,13 @@ export async function fetchTasks(boardId:string): Promise<Task[]>{
         throw new Error(`Сервер ответил: ${res.status}`)
     }
 
-    const data: Task[] = await res.json()
-    return data;
+    const data: unknown = await res.json()
+    const result = z.array(serverTaskSchema).safeParse(data)
+    if(!result.success){
+        console.error("Сервер прислал неерные данные:\n" + z.prettifyError(result.error))
+        throw result.error
+    }
+    return result.data
 }
 
 export async function createTask(values:TaskFormValues,boardId:string): Promise<Task>{

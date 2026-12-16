@@ -5,6 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { createBoard } from "../api/boards"
 import { boardsKey, useBoards} from "../hooks/useBoards"
+import { getErrorText } from "../utils/getErrorText"
 
 
 
@@ -41,7 +42,7 @@ function HomePages(){
     return(
         <div><h2>Мои доски</h2>
         {isPending && <p>Загрузка...</p>}
-        {isError && <p>Ошибка {error.message}</p>}
+        {isError && <p>Не удалось загрузить доску {getErrorText(error)}</p>}
         <ul>
             {boards.map((board)=>(
                 <li key={board.id}>

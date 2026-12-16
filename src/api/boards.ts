@@ -1,6 +1,7 @@
+import { serverBoardsSchema } from "../schemas/boardSchema";
 import type { Board } from "../types";
 import { API_URL } from "./config";
-
+import * as z from "zod"
 
 
 export async function fetchBoards(): Promise<Board[]> {
@@ -8,8 +9,13 @@ export async function fetchBoards(): Promise<Board[]> {
     if (!res.ok){
         throw new Error(`Сервер ответил ${res.status}`)
     }
-    const data: Board[] = await res.json()
-    return data
+    const data: unknown = await res.json()
+    const result = z.array(serverBoardsSchema).safeParse(data)
+    if(!result.success){
+        console.error("сервер отдал неправильные данные:\n" + z.prettifyError(result.error))
+        throw result.error
+    }
+    return result.data
 }
 
 export async function createBoard(title:string): Promise<Board>{

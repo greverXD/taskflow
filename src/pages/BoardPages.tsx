@@ -26,6 +26,7 @@ import { useBoards } from "../hooks/useBoards";
 import { PRIORITY, STATUS_ORDER } from "../types"
 import { useTasks } from "../hooks/useTasks";
 import { useTaskMutation } from "../hooks/useTaskMutation";
+import { getErrorText } from "../utils/getErrorText";
 
 const appVariant: Variants = {
   hidden: {},
@@ -43,7 +44,7 @@ function BoardPages() {
 
   const {boardId} = useParams()
   const {data: boards = [],isPending, isError,error} = useBoards()
-  const {data: tasks = []} = useTasks(boardId ?? "")
+  const {data: tasks = [], isError: isTaskError, error: taskError } = useTasks(boardId ?? "")
   const {addTask,deleteTask, updateTask,setAllStatus,clearCompleted} = useTaskMutation()
   
   
@@ -118,12 +119,17 @@ function moveStatus(id:string, direction: 1| -1){
 
   const visibleColumns = hideDone ? COLUMNS.filter((column)=> column.id !== "done"): COLUMNS
 if(isPending) return <p>Загрузка...</p>
-if(isError) return <p>Не удалось загрузить доски: {error.message}</p>
+if(isError) return <p>Не удалось загрузить доски: {getErrorText(error)}</p>
 if(!board){
   return(
     <p>Доска не найдена. <Link to="/">Вернуться к доскам</Link> </p>
   )
 }
+
+if(isTaskError) {
+
+                return <p>не удалось загрузить задачу: {getErrorText(taskError)}</p>
+              }
   
   return (
     <>
