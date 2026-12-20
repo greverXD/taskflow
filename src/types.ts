@@ -19,4 +19,9 @@ export interface Board{
   id: string
   title: string
 }
+export interface User{
+  id:string,
+  name:string,
+  email:string
+}
 export const STATUS_ORDER: TaskStatus[] = ["todo", "in-progress", "review", "done"]
