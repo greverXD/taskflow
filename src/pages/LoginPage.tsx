@@ -1,15 +1,14 @@
 import { Navigate, useNavigate } from "react-router";
 import { useAuthStore } from "../stores/useAuthStore";
-import type { User } from "../types";
+
 import { useForm } from "react-hook-form";
 import { loginSchema, type LoginFormValues } from "../schemas/loginSchema";
 import { zodResolver } from "@hookform/resolvers/zod";
 
-const FAKE_USER: User = {
-  id: "1",
-  name: "Аня",
-  email: "fwefwe",
-};
+import { getErrorText } from "../utils/getErrorText";
+import { useMutation } from "@tanstack/react-query";
+import { loginRequest } from "../api/auth";
+
 function LoginPage() {
   "use no memo";
   const {
@@ -24,18 +23,30 @@ function LoginPage() {
   const login = useAuthStore((state) => state.login);
 
   const user = useAuthStore((state) => state.user);
-  const navigate = useNavigate();
+  const navigate = useNavigate();  
+
+
+  function onValid(data: LoginFormValues) {
+    loginMutation.mutate(data)
+  }
+
+
+  const loginMutation = useMutation({
+    mutationFn:(data:LoginFormValues)=> loginRequest(data.email,data.password),
+    onSuccess: (result)=>{
+        login(result.user,result.token) 
+        navigate("/", {replace:true})
+    }
+
+  })
   if (user) {
     return <Navigate to="/" replace></Navigate>;
   }
 
-  function onValid(data: LoginFormValues) {
-    login({ ...FAKE_USER, email: data.email }, "Fake-token");
-    navigate("/", { replace: true });
-  }
 
   return (
     <>
+    <h2>Вход</h2>
       <form onSubmit={handleSubmit(onValid)} noValidate>
         <input
           type="email"
@@ -52,8 +63,8 @@ function LoginPage() {
         {errors.password && (
           <p className="form-error">{errors.password.message}</p>
         )}
-
-        <button type="submit">Войти</button>
+        {loginMutation.isError && <p className="form-error">{getErrorText(loginMutation.error)}</p>}
+        <button type="submit" disabled={loginMutation.isPending}>{loginMutation.isPending ? "Вхожу...": "Войти"}</button>
       </form>
     </>
   );

@@ -28,5 +28,19 @@
       "boardId": "board-1"
     }
   ],
+    "users":[
+    {
+      "id":"user-1",
+      "name": "Аня",
+      "email":"anya@test.ru",
+      "password":"1234"
+    },
+    { 
+      "id": "user-2",
+      "name": "Борис", 
+      "email": "boris@test.ru", 
+      "password": "qwerty" 
+    }
+  ],
   "$schema": "./node_modules/json-server/schema.json"
 }
